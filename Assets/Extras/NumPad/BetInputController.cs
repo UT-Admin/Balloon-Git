@@ -163,37 +163,6 @@ public class BetInputController : MonoBehaviour
 
     public void RestrictInput()
     {
-        /*if (string.IsNullOrWhiteSpace(BetAmtInput.text))
-        {
-            DebugHelper.Log("Closing +");
-
-            IsEmptyInput = true;
-            controller.betAmount = APIController.instance.authentication.entryAmountDetails.minBetValue;
-        }
-        else
-        {
-            float amount = GetTruncatedValue2(controller.betAmount);
-            if (BetAmtInput.text == ".")
-            {
-                amount = APIController.instance.authentication.entryAmountDetails.minBetValue;
-            }
-            else
-            {
-                if (BetAmtInput.text.Length > 15)
-                {
-                    amount = APIController.instance.authentication.entryAmountDetails.maxBetValue;
-                }
-                else
-                {
-                    amount = float.Parse(BetAmtInput.text);
-                }
-            }
-            amount = Mathf.Clamp(amount, APIController.instance.authentication.entryAmountDetails.minBetValue, APIController.instance.authentication.entryAmountDetails.maxBetValue);
-            IsEmptyInput = false;
-
-            controller.betAmount = amount;
-        }*/
-
         var d = APIController.instance.authentication.entryAmountDetails;
 
         if (string.IsNullOrWhiteSpace(BetAmtInput.text))
@@ -223,7 +192,6 @@ public class BetInputController : MonoBehaviour
         _KeyBoardHandler.gameObject.SetActive(false);
         EnableBetInput();
         DebugHelper.Log("CloseKeyPadPanel Done ");
-        /*controller.HandGesture();*/
 
     }
 
@@ -238,14 +206,7 @@ public class BetInputController : MonoBehaviour
             {
                 BetAmtInput.gameObject.SetActive(true);
             }
-            else
-            {
-                //BetAmtInput.gameObject.SetActive(false);
-            }
         }
-
-        //string _s = controller.betAmount.ToString("0.00");
-        //controller.betAmount = double.Parse(_s);
         BetAmtInput.text = (controller.betAmount).ToString("F2") + " <size=30>" + APIController.instance.userDetails.currency_type + "</size>";
 
         DebugHelper.Log("EnableBetInput Called");
@@ -255,10 +216,7 @@ public class BetInputController : MonoBehaviour
     public void DisableBetInput()
     {
         DebugHelper.Log("DisableBetInput");
-        //BetAmtInput.gameObject.SetActive(false);
         BetAmtInput.text = controller.betAmount.ToString("0.00");
-        //string _s = controller.betAmount.ToString("0.00");
-        //controller.betAmount = double.Parse(_s);
 
         BetAmtInput.textViewport.gameObject.SetActive(true);
         DebugHelper.Log("DisableBetInput");

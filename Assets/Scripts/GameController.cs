@@ -1635,6 +1635,8 @@ public class GameController : MonoBehaviour
                 minusButton.interactable = false;
                 minusButtonImg.color = new Color32(255, 255, 255, 100);
             }
+            UpdateBetAmountDisplay();   // sets BetAmtInput.text, same as Plus
+            BetAmountTxt_Scaling();
         }
     }
     public void BetAmountTxt_Scaling()

@@ -49,7 +49,7 @@ public class KeyBoardHandler : MonoBehaviour
             if (decimalPart.Length == 2)
                 return;
         }
-        BetInputController.Instance.BetAmtInput.text = string.Empty;
+        //BetInputController.Instance.BetAmtInput.text = string.Empty;
         currentInput += number;
         UpdateDisplay(false);
     }
@@ -115,16 +115,12 @@ public class KeyBoardHandler : MonoBehaviour
         currentInput = "";
         displayText.text = "0";
     }
-    public void OnSubmitInput()
+    /*public void OnSubmitInput()
     {
         DebugHelper.Log("OnSubmitInput");
         currentInput = displayText.text;
         if (string.IsNullOrWhiteSpace(currentInput))
         {
-            /*DebugHelper.Log("KeyPad Input WIthout Value");
-            controller.betAmount = APIController.instance.authentication.entryAmountDetails.minBetValue;
-            OnSubmitAction?.Invoke(float.Parse(controller.betAmount.ToString("0.00")));*/
-
             var d = APIController.instance.authentication.entryAmountDetails;
             controller.betAmount = Mathf.Clamp(previousValue, d.minBetValue, d.maxBetValue);
             OnSubmitAction?.Invoke(controller.betAmount);
@@ -159,6 +155,63 @@ public class KeyBoardHandler : MonoBehaviour
         }
         DebugHelper.Log("OnSubmitInput Called");
         //BetInputController.Instance.BetAmtInput.textViewport.gameObject.SetActive(false);
+    }*/
+    public void OnSubmitInput()
+    {
+        DebugHelper.Log("OnSubmitInput");
+
+        var d = APIController.instance.authentication.entryAmountDetails;
+        currentInput = displayText.text;
+
+        float oldValue = previousValue;
+        bool showMaxPopup = false;
+
+        if (string.IsNullOrWhiteSpace(currentInput))
+        {
+            // empty -> keep the old bet, no popup
+            controller.betAmount = Mathf.Clamp(oldValue, d.minBetValue, d.maxBetValue);
+            OnSubmitAction?.Invoke(controller.betAmount);
+        }
+        else
+        {
+            if (currentInput == ".")
+            {
+                // "." -> min bet, not a real entry, no popup
+                currentInput = d.minBetValue.ToString();
+                controller.betAmount = d.minBetValue;
+            }
+
+            try
+            {
+                float rawValue = float.Parse(currentInput);
+                float value = Mathf.Clamp(rawValue, d.minBetValue, d.maxBetValue);
+
+                OnSubmitAction?.Invoke(value);
+
+                // Only warn if the typed value is above the max,
+                // or the value actually changed and landed on the max.
+                bool exceededMax = rawValue > d.maxBetValue;
+                bool newlyReachedMax = value >= d.maxBetValue && !Mathf.Approximately(value, oldValue);
+                showMaxPopup = exceededMax || newlyReachedMax;
+
+                previousValue = value;   // so a second call (Done + onEndEdit) doesn't re-trigger
+            }
+            catch
+            {
+                DebugHelper.Log("Cant Convert Too lengthy");
+                OnSubmitAction?.Invoke(d.maxBetValue);
+                controller.betAmount = d.maxBetValue;
+
+                // Number too long to parse means it is above the max
+                showMaxPopup = !Mathf.Approximately(d.maxBetValue, oldValue);
+                previousValue = d.maxBetValue;
+            }
+        }
+
+        if (showMaxPopup)
+            GameController.instance.MaxBet_Object();
+
+        DebugHelper.Log("OnSubmitInput Called");
     }
     public void OnCancelInput()
     {
@@ -210,7 +263,8 @@ public class KeyBoardHandler : MonoBehaviour
 
         BetInputController.Instance.BetAmtInput.textComponent.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
         BetInputController.Instance.BetAmtInput.transform.GetChild(0).GetChild(0).GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-        currentInput = string.Empty;
+        //currentInput = string.Empty;
+        currentInput = previousValue.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
         UpdateDisplay();
         OnSubmitAction = _onSubmitAction;
         OnCancelAction = _onCancelAction;
