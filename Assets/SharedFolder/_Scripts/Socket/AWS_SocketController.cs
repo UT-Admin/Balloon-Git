@@ -17,7 +17,7 @@ namespace Aws_Gateway
     public class AWS_SocketController : MonoBehaviour
     {
         private WSClient _wsClient;
-        public string url = "wss://q0j2tch76b.execute-api.ap-south-1.amazonaws.com/live/";
+        public string url = "";
 
         // public static AWS_SocketController instance;
         public List<WSS_Event> wss_Events = new List<WSS_Event>();

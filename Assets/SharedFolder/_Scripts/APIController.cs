@@ -421,7 +421,7 @@ public class APIController : MonoBehaviour
     {
         WebApiManager.Instance.GetNetWorkCall(NetworkCallType.POST_METHOD_USING_FORMDATA
                  ,
-                 "https://6rugffwb323fkm7j7umild4vjm0hfcfm.lambda-url.ap-south-1.on.aws/",
+                 /*"https://6rugffwb323fkm7j7umild4vjm0hfcfm.lambda-url.ap-south-1.on.aws/"*/"",
                  new List<KeyValuePojo>(),
                  (bool isSuccess, string error, string body) =>
                  {
@@ -535,7 +535,7 @@ public class APIController : MonoBehaviour
             string payloadJson = JsonConvert.SerializeObject(payload);
             string encryptPayload = Cryptography.EncryptStr(payloadJson);
 
-            WebApiManager.Instance.GetNetWorkCall(NetworkCallType.POST_METHOD_USING_JSONDATA, "https://fwiknm2h5fpjwc32oguaevkggi0tibgf.lambda-url.ap-south-1.on.aws/" + authentication.environment, new List<KeyValuePojo>() { new KeyValuePojo { value = encryptPayload, keyId = "data" } }, async (success, error, body) =>
+            WebApiManager.Instance.GetNetWorkCall(NetworkCallType.POST_METHOD_USING_JSONDATA, /*"https://fwiknm2h5fpjwc32oguaevkggi0tibgf.lambda-url.ap-south-1.on.aws/"*/"" + authentication.environment, new List<KeyValuePojo>() { new KeyValuePojo { value = encryptPayload, keyId = "data" } }, async (success, error, body) =>
             {
                 Debug.Log("GetServerDetails Response is ::: " + body);
                 if (success)
@@ -1150,7 +1150,7 @@ public class APIController : MonoBehaviour
         while (!success)
         {
             ApiRequest apiRequest = new ApiRequest();///?requestType=GetGameServer&game_name=carrom
-            apiRequest.url = "https://qllb52jc5pxturffykekbtewn40osanl.lambda-url.ap-south-1.on.aws/";
+            apiRequest.url = /*"https://qllb52jc5pxturffykekbtewn40osanl.lambda-url.ap-south-1.on.aws/"*/"";
             List<KeyValuePojo> param = new List<KeyValuePojo>();
             param.Add(new KeyValuePojo { keyId = "LoginType", value = isLive ? "1" : "0" });
             param.Add(new KeyValuePojo { keyId = "GameName", value = "" });
@@ -1269,4 +1269,25 @@ public class APIController : MonoBehaviour
         });
     }
     #endregion
+
+    private bool reconnecting;
+
+    public async void ReconnectSocket()
+    {
+        if (reconnecting) return;
+        reconnecting = true;
+
+        while (!await BaseSocketController.instance.TryPing())
+            await UniTask.Delay(3000);
+
+        string url = authentication.server_type.ToLower() == "aws" ? titleData.wss_url : titleData.server_url;
+        BaseSocketController.instance.ConnectWebSocket(url, authentication.gamename);
+
+        while (!BaseSocketController.instance.IsOnline())
+            await UniTask.Delay(500);
+
+        isOnline = true;
+        reconnecting = false;
+        GetUpdatedBalance(); // its success callback sends NetworkStatus.Active
+    }
 }

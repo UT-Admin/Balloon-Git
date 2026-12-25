@@ -12,7 +12,7 @@ public class Colyseus_SocketController : MonoBehaviour
 
     private NetworkClient _networkClient;
 
-    public string url = "ws://localhost:2567"; // Set your Colyseus server address
+    public string url = ""; // Set your Colyseus server address
     //public string gameName = "your_game_name"; // Set your game name
 
     public bool UseLocalUrl;

@@ -40,6 +40,7 @@ public class NetworkHandler : MonoBehaviour
             {
                 ConnectionPanel.SetActive(true);
                 waitingForResponse.gameObject.SetActive(false);
+                APIController.instance.ReconnectSocket();
             }
             else if (!ConnectionPanel.activeSelf && data == NetworkStatus.ServerIssue)
             {
